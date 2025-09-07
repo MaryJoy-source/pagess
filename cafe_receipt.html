@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Receipt</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #1C1C1C;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: #F8EEDF;
+      padding: 25px;
+      border-radius: 15px;
+      width: 95%;
+      max-width: 400px;
+      min-height: 550px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-sizing: border-box;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    h2 { 
+      margin-bottom: 20px; 
+      color: #333; 
+      font-size: 22px;
+    }
+
+    .payment-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 16px 0;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+    
+    .cash { 
+      background: #4CAF50; 
+    }
+    
+    .card { 
+      background: #2196F3; 
+    }
+    
+    button:hover { 
+      opacity: 0.9; 
+    }
+
+    .receipt-box {
+      background: #FFF8F0;
+      color: #000;
+      font-family: "Courier New", Courier, monospace;
+      padding: 20px;
+      border-radius: 15px;
+      width: 100%;
+      text-align: left;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+      box-sizing: border-box;
+    }
+
+    .receipt-box h3 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #333;
+      font-size: 22px;
+    }
+
+    .small {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .line {
+      border-top: 1px dashed #333;
+      margin: 15px 0;
+    }
+
+    .receipt-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .receipt-box ul li {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+
+    .center { 
+      text-align: center; 
+    }
+
+    .total {
+      font-weight: bold;
+      font-size: 18px;
+      text-align: right;
+      margin-top: 10px;
+    }
+    
+    .back-button {
+      margin-top: 20px;
+      background: #FF5722;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+        min-height: 500px;
+      }
+      
+      h2 {
+        font-size: 20px;
+      }
+      
+      button {
+        padding: 14px 0;
+        font-size: 16px;
+      }
+      
+      .receipt-box {
+        padding: 15px;
+      }
+      
+      .receipt-box h3 {
+        font-size: 20px;
+      }
+      
+      .receipt-box ul li {
+        font-size: 14px;
+      }
+      
+      .total {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen 1: Payment Options -->
+  <div class="container" id="paymentScreen">
+    <h2>Select Payment</h2>
+    <div class="payment-buttons">
+      <button class="cash" onclick="showReceipt('Cash')">💵 Cash</button>
+      <button class="card" onclick="showReceipt('Card')">💳 Card</button>
+    </div>
+  </div>
+
+  <!-- Screen 2: Receipt -->
+  <div class="container" id="receiptScreen" style="display: none;">
+    <div class="receipt-box">
+      <h3>CAFE🏨RECEIPT</h3>
+      <p class="center small">123 ILOILO, CITY</p>
+      <p class="center small">Tel: 123-456-7890</p>
+
+      <div class="line"></div>
+      <p>Name: <span id="customer">HUNAY</span></p>
+      <p>Date & Time: <span id="datetime">9/7/2025, 11:20:37 AM</span></p>
+      <p>Address: <span id="address">JIHOLO</span></p>
+      <p>Contact: <span id="contact">119456</span></p>
+      <p>Payment: <span id="method">Cash</span></p>
+
+      <div class="line"></div>
+      <p>Orders:</p>
+      <ul id="orderList">
+        <li><span>Sede a1</span><span>₱10.00</span></li>
+        <li><span>Cappuccino a1</span><span>₱70.00</span></li>
+      </ul>
+
+      <div class="line"></div>
+      <p class="total">Total: <span id="total">₱100.00</span></p>
+      <div class="line"></div>
+
+      <p class="center small">PLEASE VISIT US AGAIN</p>
+      <p class="center small">THANK YOU!</p>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const customer = decodeURIComponent(urlParams.get('customer') || 'HUNAY');
+    const address = decodeURIComponent(urlParams.get('address') || 'JIHOLO');
+    const contact = decodeURIComponent(urlParams.get('contact') || '119456');
+    const orders = decodeURIComponent(urlParams.get('orders') || 'Sede a1-010.00,Cappuccino a1-070.00');
+
+    // Calculate total if not passed explicitly
+    let totalParam = urlParams.get('amount');
+    let total = 0;
+
+    const orderList = document.getElementById("orderList");
+
+    // Clear default items if we have URL parameters
+    if (orders && orders !== 'Sede a1-010.00,Cappuccino a1-070.00') {
+        orderList.innerHTML = '';
+        
+        const items = orders.split(",");
+        items.forEach(item => {
+            if (!item) return;
+
+            // Expect format: "ItemName-Price"
+            const [name, price] = item.split("-").map(x => x.trim());
+            const li = document.createElement("li");
+            // Ensure peso sign is displayed
+            li.innerHTML = `<span>${decodeURIComponent(name)}</span><span>₱${parseFloat(price).toFixed(2)}</span>`;
+            orderList.appendChild(li);
+
+            total += parseFloat(price) || 0;
+        });
+    } else {
+        // Use the default values already in HTML
+        total = 80.00; // Sum of the default items
+    }
+
+    // If URL has amount, override calculated total
+    if (totalParam) {
+        totalParam = totalParam.replace("₱", ""); 
+        total = parseFloat(totalParam) || total;
+    }
+
+    document.getElementById("customer").innerText = customer;
+    document.getElementById("address").innerText = address;
+    document.getElementById("contact").innerText = contact;
+    document.getElementById("datetime").innerText = new Date().toLocaleString();
+    // Ensure peso sign is displayed for total
+    document.getElementById("total").innerText = "₱" + total.toFixed(2);
+    document.getElementById("method").innerText = "Cash"; // Default method
+
+    function showReceipt(method) {
+        document.getElementById("paymentScreen").style.display = "none";
+        document.getElementById("receiptScreen").style.display = "flex";
+        document.getElementById("method").innerText = method;
+    }
+    
+    function goBack() {
+        document.getElementById("paymentScreen").style.display = "flex";
+        document.getElementById("receiptScreen").style.display = "none";
+    }
+  </script>
+</body>
+</html>
